@@ -17,7 +17,9 @@ Widget buildPdpProductImageBlock(
   final imageUrl = sanitizedNetworkImageUrl(bestApiProductImageUrl(product));
   final images = _productImages(product, imageUrl);
 
-  final aspect = _aspectFromIndex(node.i('aspect_ratio_index', def: 0));
+  final aspect = ThemeContractValues.aspectRatio(
+    ThemeContractValues.pick(node.props, 'aspect_ratio', 'aspect_ratio_index'),
+  );
   final radiusDp = node.d('radiusDp', def: 12);
   final indicatorColor = parseHexColor(
         node.s('indicator_color', def: '#FFFFFF'),
@@ -81,18 +83,6 @@ List<String> _productImages(Map<String, dynamic> product, String? fallbackUrl) {
   return images;
 }
 
-double _aspectFromIndex(int idx) {
-  switch (idx) {
-    case 2:
-      return 4 / 5;
-    case 3:
-      return 16 / 9;
-    case 0:
-    case 1:
-    default:
-      return 1.0;
-  }
-}
 
 BoxFit _imageFit(String raw) {
   final value = raw.trim().toLowerCase();

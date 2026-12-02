@@ -18,6 +18,7 @@ export 'utils/toolbar_icons.dart';
 export 'widgets/appdrop_tinted_graphic.dart';
 export 'utils/store_page_resolve.dart';
 export 'utils/image_banner_normalize.dart';
+export 'utils/theme_contract_values.dart';
 
 export 'theme/appdrop_theme_config.dart';
 export 'theme/appdrop_theme_scope.dart';

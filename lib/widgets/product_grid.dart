@@ -112,7 +112,13 @@ class ProductGridTileStyle {
                   (pb['filled_button_color'] ?? '#FFFFFF').toString()) ??
               const Color(0xFFFFFFFF)),
       radiusDp: _d(pb, 'corner_radius', 12),
-      aspect: _aspectFromIndex(_i(pb, 'image_aspect_ratio_index', 0)),
+      aspect: ThemeContractValues.aspectRatio(
+        ThemeContractValues.pick(
+          pb,
+          'image_aspect_ratio',
+          'image_aspect_ratio_index',
+        ),
+      ),
       maxLines: _i(pb, 'max_lines', 2),
       showVendor: _b(pb, 'show_vendor', true),
       // Rating & Review feature temporarily disabled
@@ -1077,21 +1083,6 @@ bool _gridItemsHaveSwatches(List<dynamic> items) {
     if (swatches is List && swatches.isNotEmpty) return true;
   }
   return false;
-}
-
-double _aspectFromIndex(int idx) {
-  switch (idx) {
-    case 0:
-      return 1.0;
-    case 1:
-      return 1.0;
-    case 2:
-      return 4 / 5;
-    case 3:
-      return 16 / 9;
-    default:
-      return 1.0;
-  }
 }
 
 String _gridCollectionHeading(WidgetNode node) {

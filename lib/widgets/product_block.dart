@@ -60,11 +60,27 @@ Widget buildProductBlock(
   final showSwatches = b('show_swatches', true);
   final showAddToCart = b('add_to_cart', true);
 
-  final aspectIdx = i('image_aspect_ratio_index', 0);
-  final fitIdx = i('image_position_index', 0); // ✅ 0=crop, 1=fit
-  final boxFit = (fitIdx == 1) ? BoxFit.contain : BoxFit.cover;
-  final titleBehaviorIdx = i('title_text_behavior_index', 0); // 0 wrap, 1 clip
-  final titleAlignIdx = i('title_text_alignment_index', 0);
+  final aspectRaw = ThemeContractValues.pick(
+    merged,
+    'image_aspect_ratio',
+    'image_aspect_ratio_index',
+  );
+  final positionRaw = ThemeContractValues.pick(
+    merged,
+    'image_position',
+    'image_position_index',
+  );
+  final boxFit = ThemeContractValues.imageBoxFit(positionRaw);
+  final behaviorRaw = ThemeContractValues.pick(
+    merged,
+    'title_text_behavior',
+    'title_text_behavior_index',
+  );
+  final titleAlignRaw = ThemeContractValues.pick(
+    merged,
+    'title_text_alignment',
+    'title_text_alignment_index',
+  );
 
   final radiusDp = d('corner_radius', 12);
   final maxLines = i('max_lines', 2).clamp(1, 3);
@@ -174,10 +190,11 @@ Widget buildProductBlock(
   final action = node.m('action');
   final wishlistAction = node.m('wishlistAction');
 
-  final aspect = _aspectFromIndex(aspectIdx);
-  final align = _alignFromIndex(titleAlignIdx);
-  final titleMaxLines =
-      (titleBehaviorIdx == 1) ? 1 : (maxLines <= 0 ? null : maxLines);
+  final aspect = ThemeContractValues.aspectRatio(aspectRaw);
+  final align = ThemeContractValues.textAlign(titleAlignRaw);
+  final titleMaxLines = ThemeContractValues.titleClips(behaviorRaw)
+      ? 1
+      : (maxLines <= 0 ? null : maxLines);
   final fontFamily = cfg?.appStyling.fontFamily ?? 'Poppins';
   final priceDisplay = ProductPriceDisplayConfig.fromProductBlock(
     merged,
@@ -847,31 +864,6 @@ class _PdpProductImageCarouselState extends State<_PdpProductImageCarousel> {
   }
 }
 
-double _aspectFromIndex(int idx) {
-  switch (idx) {
-    case 0: // Smart
-      return 1.0; // ✅ grid uniform chahiye, so safest square
-    case 1: // Square
-      return 1.0;
-    case 2: // Portrait
-      return 4 / 5;
-    case 3: // Landscape
-      return 16 / 9;
-    default:
-      return 1.0;
-  }
-}
-
-TextAlign _alignFromIndex(int idx) {
-  switch (idx) {
-    case 1:
-      return TextAlign.center;
-    case 2:
-      return TextAlign.right;
-    default:
-      return TextAlign.left;
-  }
-}
 
 CrossAxisAlignment _cross(TextAlign a) => a == TextAlign.center
     ? CrossAxisAlignment.center

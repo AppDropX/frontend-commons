@@ -17,7 +17,9 @@ Widget buildPdpProductLabelBlock(
       : (product['title'] ?? '').toString();
   if (text.trim().isEmpty) return const SizedBox.shrink();
 
-  final align = _alignFromIndex(node.i('alignment_index', def: 0));
+  final align = ThemeContractValues.textAlign(
+    ThemeContractValues.pick(node.props, 'alignment', 'alignment_index'),
+  );
   final color = parseHexColor(node.s('label_color', def: '#111827')) ??
       Theme.of(context).textTheme.titleMedium?.color ??
       Colors.black87;
@@ -48,16 +50,6 @@ Map<String, dynamic> _effectiveProduct(BuildContext context, WidgetNode node) {
   return Map<String, dynamic>.from(fromNode);
 }
 
-TextAlign _alignFromIndex(int idx) {
-  switch (idx) {
-    case 1:
-      return TextAlign.center;
-    case 2:
-      return TextAlign.right;
-    default:
-      return TextAlign.left;
-  }
-}
 
 FontWeight _weight(String raw) {
   switch (raw.trim().toLowerCase()) {

@@ -31,7 +31,9 @@ Widget buildPdpProductPriceBlock(
   }
 
   final style = node.s('price_style', def: 'current_compare_discount').toLowerCase();
-  final align = _alignFromIndex(node.i('alignment_index', def: 0));
+  final align = ThemeContractValues.textAlign(
+    ThemeContractValues.pick(node.props, 'alignment', 'alignment_index'),
+  );
   final priceColor =
       parseHexColor(node.s('price_color', def: '#111827')) ?? Colors.black87;
   final retailColor =
@@ -244,16 +246,6 @@ Map<String, dynamic> _effectiveProduct(BuildContext context, WidgetNode node) {
   return Map<String, dynamic>.from(fromNode);
 }
 
-TextAlign _alignFromIndex(int idx) {
-  switch (idx) {
-    case 1:
-      return TextAlign.center;
-    case 2:
-      return TextAlign.right;
-    default:
-      return TextAlign.left;
-  }
-}
 
 MainAxisAlignment _main(TextAlign a) => a == TextAlign.center
     ? MainAxisAlignment.center
