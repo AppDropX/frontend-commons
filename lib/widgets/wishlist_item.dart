@@ -51,13 +51,16 @@ class _WishlistItemWidget extends StatelessWidget {
 
   static const Color _cardColor = Color(0xFFFFFFFF);
   static const Color _borderColor = Color(0xFFEBEDF0);
-  static const double _outerHorizontalDp = 16;
+  static const double _outerHorizontalDp = 4;
   static const double _innerPadDp = 12;
   static const double _imageSizeDp = 88;
   static const double _imageGapDp = 10;
   static const double _cardRadiusDp = 12;
 
+  bool get _wishlistActionsEnabled => env.interactiveFeaturesEnabled;
+
   Future<void> _confirmAndRemove(BuildContext context) async {
+    if (!_wishlistActionsEnabled) return;
     final confirmed = await showWishlistRemoveConfirmDialog(context);
     if (!confirmed || !context.mounted) return;
     env.dispatchAction(context, {

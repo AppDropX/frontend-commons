@@ -24,6 +24,27 @@ void main() {
     expect(mediaBlockVerticalPaddingEnabled(node), isTrue);
   });
 
+  test('first banner with vertical padding off omits top page inset', () {
+    final nodes = [
+      WidgetNode(type: 'app_toolbar'),
+      WidgetNode(
+        type: 'image_banner',
+        props: {'verticalPadding': false},
+      ),
+    ];
+    expect(firstPageBlockOmitsTopInset(nodes), isTrue);
+  });
+
+  test('first banner with vertical padding on keeps top page inset', () {
+    final nodes = [
+      WidgetNode(
+        type: 'image_banner',
+        props: {'verticalPadding': true},
+      ),
+    ];
+    expect(firstPageBlockOmitsTopInset(nodes), isFalse);
+  });
+
   test('image_grid supports horizontal and vertical padding toggles', () {
     final node = WidgetNode(
       type: 'image_grid',

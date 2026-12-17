@@ -27,3 +27,28 @@ bool isMediaPaddingToggleBlock(WidgetNode node) {
       type == 'expandable_info' ||
       type == 'custom_block';
 }
+
+bool _isNonVisualPageShellBlock(WidgetNode node) {
+  switch (node.type.toLowerCase().trim()) {
+    case 'search_bar':
+    case 'app_toolbar':
+      return true;
+    case 'spacer':
+      final size = node.props['sizeDp'];
+      final height = size is num ? size.toDouble() : 12.0;
+      return height <= 0;
+    default:
+      return false;
+  }
+}
+
+/// First real block with vertical padding off sits flush under the toolbar.
+/// Do not translate it into page padding — that clips the top of the banner.
+bool firstPageBlockOmitsTopInset(List<WidgetNode> nodes) {
+  for (final node in nodes) {
+    if (_isNonVisualPageShellBlock(node)) continue;
+    if (!isMediaPaddingToggleBlock(node)) return false;
+    return !mediaBlockVerticalPaddingEnabled(node);
+  }
+  return false;
+}

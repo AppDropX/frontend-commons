@@ -6,6 +6,7 @@ import '../theme/appdrop_theme_config.dart';
 import '../theme/appdrop_theme_scope.dart';
 
 import '../theme_library.dart';
+import '../utils/media_block_padding.dart';
 import 'appdrop_app_bar.dart';
 import 'appdrop_top_nav_swipe_body.dart';
 import 'appdrop_top_tabs.dart';
@@ -474,11 +475,12 @@ class _AppDropScaffoldState extends State<AppDropScaffold> {
     // Vertical inset on the scroll view; horizontal inset is applied per block
     // in [AppDropRenderer] so image / video banners can opt out.
     const pageInset = kPageContentInset;
-    // Flush under the toolbar — only keep a bottom gutter (and PDP overlay inset).
+    final flushFirstBlock = firstPageBlockOmitsTopInset(inlineNodes);
+    final topInset = flushFirstBlock ? 0.0 : pageInset;
     final scrollPadding = widget.scrollBodyPadding ??
         (widget.hideAppBar
             ? const EdgeInsets.only(bottom: PdpOverlayMetrics.contentPadding)
-            : const EdgeInsets.only(bottom: pageInset));
+            : EdgeInsets.fromLTRB(0, topInset, 0, pageInset));
 
     final renderer = AppDropRenderer(
       nodes: inlineNodes,

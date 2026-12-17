@@ -110,7 +110,10 @@ class _CartItemWidget extends StatelessWidget {
     return parts.join(' · ');
   }
 
+  bool get _cartActionsEnabled => env.interactiveFeaturesEnabled;
+
   Future<void> _confirmAndRemove(BuildContext context) async {
+    if (!_cartActionsEnabled) return;
     final confirmed = await showCartRemoveConfirmDialog(context);
     if (!confirmed || !context.mounted) return;
     env.dispatchAction(context, {
@@ -121,6 +124,7 @@ class _CartItemWidget extends StatelessWidget {
   }
 
   Future<void> _onDecrement(BuildContext context) async {
+    if (!_cartActionsEnabled) return;
     if (quantity <= 1) {
       await _confirmAndRemove(context);
       return;
@@ -130,6 +134,18 @@ class _CartItemWidget extends StatelessWidget {
       'type': 'decrement_cart',
       'productId': productId,
       'lineKey': lineKey,
+    });
+  }
+
+  void _onIncrement(BuildContext context) {
+    if (!_cartActionsEnabled) return;
+    triggerQuantityChangeHaptic();
+    env.dispatchAction(context, {
+      'type': 'add_to_cart',
+      'direct': true,
+      'productId': productId,
+      'lineKey': lineKey,
+      'product': productMap ?? <String, dynamic>{},
     });
   }
 
@@ -260,17 +276,7 @@ class _CartItemWidget extends StatelessWidget {
                                         quantity: quantity,
                                         accentColor: primaryColor,
                                         onDecrement: () => _onDecrement(context),
-                                        onIncrement: () {
-                                          triggerQuantityChangeHaptic();
-                                          env.dispatchAction(context, {
-                                          'type': 'add_to_cart',
-                                          'direct': true,
-                                          'productId': productId,
-                                          'lineKey': lineKey,
-                                          'product':
-                                              productMap ?? <String, dynamic>{},
-                                          });
-                                        },
+                                        onIncrement: () => _onIncrement(context),
                                       )
                                     else
                                       Text(

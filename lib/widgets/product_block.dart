@@ -586,9 +586,7 @@ Widget buildProductBlock(
           ? null
           : () => env.dispatchAction(context, action),
       soldOut: soldOutCta != null,
-      onAddToCart: !canTap
-          ? null
-          : () => env.dispatchAction(context, {
+      onAddToCart: () => env.dispatchAction(context, {
                 'type': 'add_to_cart',
                 if (productId.isNotEmpty) 'productId': productId,
                 'title': title,

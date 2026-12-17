@@ -11,7 +11,8 @@ import '../widgets/preview_block_anchor.dart';
 /// Default vertical space between blocks when rendered in a column.
 const double kDefaultBlockSpacing = 12.0;
 
-/// Default page inset (horizontal + bottom). Content sits flush under the toolbar.
+/// Default page inset (horizontal + top + bottom). A first media block can
+/// sit flush under the toolbar by turning vertical padding off.
 const double kPageContentInset = 8.0;
 
 bool _isPaddingToggleBlock(WidgetNode node) => isMediaPaddingToggleBlock(node);
@@ -169,8 +170,9 @@ class AppDropRenderer extends StatelessWidget {
   /// Image / video banners skip this when their horizontal padding toggle is off.
   final double parentHorizontalInset;
 
-  /// Top inset from the parent scroll view. The first image / video banner uses
-  /// this to sit flush when its vertical padding toggle is off.
+  /// Top inset from the parent scroll view. Kept for hosts that size the
+  /// scroll padding from the first block; the renderer no longer translates
+  /// into that inset (that clipped banners).
   final double parentTopInset;
 
   /// Home-only product grid title / view-all header row.
@@ -279,15 +281,6 @@ class AppDropRenderer extends StatelessWidget {
               !_usesFullBleedPdpBlock(node)) {
             block = Padding(
               padding: EdgeInsets.symmetric(horizontal: parentHorizontalInset),
-              child: block,
-            );
-          }
-          if (isToggleBlock &&
-              lastRenderedIndex < 0 &&
-              !_verticalPaddingEnabled(node) &&
-              parentTopInset > 0) {
-            block = Transform.translate(
-              offset: Offset(0, -parentTopInset),
               child: block,
             );
           }

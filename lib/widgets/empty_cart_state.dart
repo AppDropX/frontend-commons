@@ -1,30 +1,22 @@
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
 import '../theme_library.dart';
-import '../utils/color.dart';
 import '../utils/component_shadow.dart';
 
 /// Empty cart / wishlist placeholder with premium e-commerce styling.
 ///
-/// Builder-managed props: [message], [subtitle], [ctaTitle], [ctaStyle]
-/// (`filled` | `outlined`), [action], [iconSizeDp], [iconColor], [textColor].
-/// Legacy [ctaStyle] `soft` is treated as filled so older pages pick up the
-/// theme CTA without a republish.
+/// Icon disc and CTA use theme settings `default_color`. Copy uses
+/// `font_color`. Builder-managed props: [message], [subtitle], [ctaTitle],
+/// [ctaStyle] (`filled` | `outlined`), [action], [iconSizeDp].
+/// Legacy [ctaStyle] `soft` is treated as filled.
 Widget buildEmptyCartState(BuildContext context, WidgetNode node, AppDropBuildEnv env) {
   final r = env.r;
   final message = node.s('message', def: 'Cart is empty');
   final emptyVariant = node.s('emptyStateVariant', def: 'cart').toLowerCase();
   final isWishlist = emptyVariant == 'wishlist';
   final iconDp = node.d('iconSizeDp', def: 32).clamp(28, 48);
-  final iconHex = node.s('iconColor', def: '');
-  final iconColor = iconHex.isNotEmpty
-      ? (parseHexColor(iconHex) ?? Colors.grey.shade400)
-      : null;
-  final textHex = node.s('textColor', def: '');
   final scope = AppDropThemeScope.maybeOf(context);
-  final fallbackText = scope?.appStyling.fontIconColor ?? const Color(0xFF111827);
-  final textColor =
-      textHex.isNotEmpty ? (parseHexColor(textHex) ?? fallbackText) : fallbackText;
+  final textColor = scope?.appStyling.fontIconColor ?? const Color(0xFF111827);
   final subtitle = node.s('subtitle', def: '');
   final ctaTitle = node.s('ctaTitle', def: '');
   final action = node.m('action');
@@ -32,7 +24,8 @@ Widget buildEmptyCartState(BuildContext context, WidgetNode node, AppDropBuildEn
   final isOutlinedCta = ctaStyle == 'outlined';
   final showShadow = blockShadowEnabled(node);
 
-  final accent = resolveAppDropPrimaryColor(context);
+  // Theme settings → App styling → Default color. Never product-block CTA colors.
+  final accent = _themeDefaultColor(scope);
   final onAccent = resolveAppDropOnPrimaryColor(accent);
   final fontFamily = scope?.appStyling.fontFamily ?? 'Poppins';
   final defaultSubtitle = isWishlist
@@ -47,7 +40,6 @@ Widget buildEmptyCartState(BuildContext context, WidgetNode node, AppDropBuildEn
       ? (isWishlist ? 'Your wishlist is empty' : 'Your cart is empty')
       : message;
 
-  final pb = scope?.productBlock ?? const <String, dynamic>{};
   final Color fillBg;
   final Color fillFont;
   final Color? outline;
@@ -56,8 +48,8 @@ Widget buildEmptyCartState(BuildContext context, WidgetNode node, AppDropBuildEn
     fillFont = accent;
     outline = accent;
   } else {
-    fillBg = parseHexColor(pb['filled_button_bg']?.toString()) ?? accent;
-    fillFont = parseHexColor(pb['filled_button_color']?.toString()) ?? onAccent;
+    fillBg = accent;
+    fillFont = onAccent;
     outline = null;
   }
 
@@ -139,7 +131,7 @@ Widget buildEmptyCartState(BuildContext context, WidgetNode node, AppDropBuildEn
                             ? FluentIcons.heart_24_regular
                             : FluentIcons.shopping_bag_24_regular,
                         size: r.dp(iconDp),
-                        color: iconColor ?? onAccent,
+                        color: onAccent,
                       ),
                     ),
                   ],
@@ -219,6 +211,12 @@ Widget buildEmptyCartState(BuildContext context, WidgetNode node, AppDropBuildEn
       );
     },
   );
+}
+
+Color _themeDefaultColor(AppDropThemeConfig? cfg) {
+  final c = cfg?.appStyling.defaultColor;
+  if (c != null && c != Colors.transparent) return c;
+  return const Color(0xFF1B6557);
 }
 
 Map<String, dynamic> _resolvedEmptyStateAction(Map<String, dynamic>? action) {
